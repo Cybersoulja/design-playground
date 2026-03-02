@@ -1569,7 +1569,14 @@ async function fetchRecentConfigs() {
       const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       const item = document.createElement('div');
       item.className = 'config-item';
-      item.innerHTML = `<span class="config-item-name">${name}</span><span class="config-item-date">${dateStr}</span>`;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'config-item-name';
+      nameSpan.textContent = name;
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'config-item-date';
+      dateSpan.textContent = dateStr;
+      item.appendChild(nameSpan);
+      item.appendChild(dateSpan);
       item.addEventListener('click', () => loadConfigById(id));
       list.appendChild(item);
     });
