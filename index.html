@@ -466,6 +466,107 @@
     border-color: var(--accent);
     color: var(--accent);
   }
+
+  /* Save / Load buttons */
+  .action-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    position: relative;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* Popover */
+  .popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    width: 280px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .popover.hidden { display: none; }
+  .popover input[type="text"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+  .popover input[type="text"]:focus { border-color: var(--accent); }
+  .popover-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .popover-btn {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: background 0.15s;
+    width: 100%;
+  }
+  .popover-btn:hover { background: var(--accent-hover); }
+  .popover-btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* Recent configs list */
+  .config-list { display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow-y: auto; }
+  .config-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .config-item:hover { background: var(--surface); }
+  .config-item-name { font-size: 12px; color: var(--text); }
+  .config-item-date { font-size: 10px; color: var(--text-muted); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -479,6 +580,28 @@
       <button class="preset-btn" data-preset="bold">Bold</button>
       <button class="preset-btn" data-preset="soft">Soft</button>
       <button class="preset-btn" data-preset="sharp">Sharp</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <!-- Save -->
+      <div style="position:relative;">
+        <button class="action-btn" id="save-btn">Save ↑</button>
+        <div class="popover hidden" id="save-popover">
+          <div class="popover-label">Save configuration</div>
+          <input type="text" id="save-name" placeholder="Name this config…" maxlength="60">
+          <button class="popover-btn" id="save-submit-btn">Save &amp; copy link</button>
+        </div>
+      </div>
+      <!-- Load -->
+      <div style="position:relative;">
+        <button class="action-btn" id="load-btn">Load ↓</button>
+        <div class="popover hidden" id="load-popover">
+          <div class="popover-label">Load by ID or URL</div>
+          <input type="text" id="load-id-input" placeholder="Paste URL or config ID…">
+          <button class="popover-btn" id="load-submit-btn">Load</button>
+          <div class="popover-label" style="margin-top:4px;">Recent</div>
+          <div class="config-list" id="config-list"><div style="font-size:11px;color:var(--text-muted)">Loading…</div></div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -1311,8 +1434,205 @@ document.getElementById('copy-ab-btn').addEventListener('click', () => {
   }, 1500);
 });
 
+// ─── API base ──────────────────────────────────────────────────────────────
+const API = '/api/configs';
+
+// ─── Toast ────────────────────────────────────────────────────────────────
+function showToast(msg, duration = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ─── Popover toggles ──────────────────────────────────────────────────────
+function closeAllPopovers() {
+  document.getElementById('save-popover').classList.add('hidden');
+  document.getElementById('load-popover').classList.add('hidden');
+}
+
+document.getElementById('save-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const sp = document.getElementById('save-popover');
+  const lp = document.getElementById('load-popover');
+  lp.classList.add('hidden');
+  sp.classList.toggle('hidden');
+  if (!sp.classList.contains('hidden')) {
+    document.getElementById('save-name').focus();
+  }
+});
+
+document.getElementById('load-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const lp = document.getElementById('load-popover');
+  const sp = document.getElementById('save-popover');
+  sp.classList.add('hidden');
+  lp.classList.toggle('hidden');
+  if (!lp.classList.contains('hidden')) {
+    fetchRecentConfigs();
+    document.getElementById('load-id-input').focus();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.action-btn') && !e.target.closest('.popover')) {
+    closeAllPopovers();
+  }
+});
+
+// ─── Save ─────────────────────────────────────────────────────────────────
+document.getElementById('save-submit-btn').addEventListener('click', async () => {
+  const name = document.getElementById('save-name').value.trim();
+  if (!name) { showToast('Enter a name first'); return; }
+
+  const btn = document.getElementById('save-submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, state }),
+    });
+    if (!res.ok) throw new Error('Save failed');
+    const { id } = await res.json();
+    const url = `${location.origin}${location.pathname}?c=${id}`;
+    await navigator.clipboard.writeText(url);
+    showToast('Link copied!');
+    document.getElementById('save-name').value = '';
+    closeAllPopovers();
+  } catch (err) {
+    showToast('Save failed — check console');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save & copy link';
+  }
+});
+
+// ─── Load ─────────────────────────────────────────────────────────────────
+async function loadConfigById(id) {
+  try {
+    const res = await fetch(`${API}/${id}`);
+    if (!res.ok) throw new Error('Not found');
+    const { state: loaded } = await res.json();
+    Object.assign(state, loaded);
+    applyStateToControls();
+    updateAll();
+    closeAllPopovers();
+    showToast('Config loaded');
+    const url = new URL(location.href);
+    url.searchParams.set('c', id);
+    history.replaceState(null, '', url);
+  } catch (err) {
+    showToast('Load failed — invalid ID?');
+    console.error(err);
+  }
+}
+
+function extractId(input) {
+  try {
+    const u = new URL(input);
+    return u.searchParams.get('c');
+  } catch {
+    return input.trim();
+  }
+}
+
+document.getElementById('load-submit-btn').addEventListener('click', () => {
+  const raw = document.getElementById('load-id-input').value.trim();
+  if (!raw) return;
+  const id = extractId(raw);
+  if (!id) { showToast('Invalid URL or ID'); return; }
+  loadConfigById(id);
+});
+
+document.getElementById('load-id-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('load-submit-btn').click();
+});
+
+// ─── Recent configs list ───────────────────────────────────────────────────
+async function fetchRecentConfigs() {
+  const list = document.getElementById('config-list');
+  list.innerHTML = '<div style="font-size:11px;color:var(--text-muted)">Loading…</div>';
+  try {
+    const res = await fetch(API);
+    const configs = await res.json();
+    if (!configs.length) {
+      list.innerHTML = '<div style="font-size:11px;color:var(--text-muted)">No saved configs yet</div>';
+      return;
+    }
+    list.innerHTML = '';
+    configs.forEach(({ id, name, createdAt }) => {
+      const d = new Date(createdAt);
+      const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const item = document.createElement('div');
+      item.className = 'config-item';
+      item.innerHTML = `<span class="config-item-name">${name}</span><span class="config-item-date">${dateStr}</span>`;
+      item.addEventListener('click', () => loadConfigById(id));
+      list.appendChild(item);
+    });
+  } catch {
+    list.innerHTML = '<div style="font-size:11px;color:var(--text-muted)">Failed to load</div>';
+  }
+}
+
+// ─── Apply state to controls ───────────────────────────────────────────────
+function applyStateToControls() {
+  const syncRange = (id, key, unit = 'px') => {
+    const el = document.getElementById('ctrl-' + id);
+    const val = document.getElementById('val-' + id);
+    if (!el) return;
+    el.value = state[key];
+    if (val) val.textContent = state[key] + unit;
+  };
+  const syncToggle = (id, key, subId) => {
+    const el = document.getElementById('ctrl-' + id);
+    if (!el) return;
+    el.checked = state[key];
+    if (subId) document.getElementById(subId).classList.toggle('hidden', !state[key]);
+  };
+  const syncSelect = (id, key) => {
+    const el = document.getElementById('ctrl-' + id);
+    if (el) el.value = state[key];
+  };
+
+  syncRange('padding', 'padding');
+  syncRange('width', 'width');
+  syncRange('gap', 'gap');
+  syncRange('bgHue', 'bgHue', '°');
+  syncRange('bgL', 'bgL', '%');
+  syncRange('bgS', 'bgS', '%');
+  syncRange('accentHue', 'accentHue', '°');
+  syncRange('textL', 'textL', '%');
+  syncRange('fontSize', 'fontSize');
+  syncRange('radius', 'radius');
+  syncRange('shadowY', 'shadowY');
+  syncRange('shadowBlur', 'shadowBlur');
+  syncRange('shadowOpacity', 'shadowOpacity', '');
+  syncRange('borderWidth', 'borderWidth');
+  syncRange('borderOpacity', 'borderOpacity', '');
+  syncToggle('showImage', 'showImage');
+  syncToggle('shadow', 'shadow', 'shadow-sub');
+  syncToggle('border', 'border', 'border-sub');
+  syncToggle('hoverLift', 'hoverLift');
+  syncToggle('hoverShadow', 'hoverShadow');
+  syncToggle('hoverAccent', 'hoverAccent');
+  syncSelect('fontWeight', 'fontWeight');
+  syncSelect('fontFamily', 'fontFamily');
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+}
+
+// ─── URL param auto-load ───────────────────────────────────────────────────
+const urlConfigId = new URLSearchParams(location.search).get('c');
+if (urlConfigId) {
+  loadConfigById(urlConfigId);
+}
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
 updateAll();
 </script>
+<div class="toast" id="toast"></div>
 </body>
 </html>
