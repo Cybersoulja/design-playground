@@ -1,0 +1,7 @@
+name = "design-playground"
+compatibility_date = "2024-01-01"
+
+[[kv_namespaces]]
+binding = "CONFIGS"
+id = "1f2e610fe5f84830a5397ab88782a802"
+preview_id = "922d335b1b554dd9a1e7fa50ac7c90da"
