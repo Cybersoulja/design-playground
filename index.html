@@ -1493,7 +1493,7 @@ document.getElementById('save-submit-btn').addEventListener('click', async () =>
     const res = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, state }),
+      body: JSON.stringify({ name, state: Object.assign({}, state) }),
     });
     if (!res.ok) throw new Error('Save failed');
     const { id } = await res.json();
