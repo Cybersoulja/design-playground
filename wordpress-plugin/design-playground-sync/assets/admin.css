@@ -1,0 +1,235 @@
+/* Design Playground Sync Admin Styles */
+
+.dps-admin {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    color: #333;
+}
+
+.dps-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+}
+
+.dps-card h2 {
+    margin: 0 0 15px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 18px;
+}
+
+.dps-card h3 {
+    margin: 20px 0 10px 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #666;
+}
+
+/* Status Card */
+.dps-status-card {
+    border-top: 4px solid #0073aa;
+}
+
+.dps-status {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: 4px;
+    margin: 15px 0;
+    font-weight: 500;
+}
+
+.dps-status.connected {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.dps-status.disconnected {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.dps-status .status-icon {
+    font-size: 20px;
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+/* Forms */
+.dps-form {
+    margin: 15px 0;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group input[type="url"],
+.form-group input[type="text"],
+.form-group textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+}
+
+/* Sync Actions */
+.dps-sync-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.dps-sync-actions .dps-form {
+    margin: 0;
+    padding: 15px;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.dps-sync-actions button {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.dps-sync-actions small {
+    display: block;
+    color: #666;
+    font-size: 12px;
+}
+
+.dps-last-sync {
+    padding: 10px;
+    background: #f0f0f0;
+    border-left: 3px solid #0073aa;
+    margin: 15px 0;
+    font-size: 13px;
+    color: #666;
+}
+
+/* Color Grid */
+.dps-color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.dps-color-item {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+    transition: box-shadow 0.2s;
+}
+
+.dps-color-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.dps-color-swatch {
+    width: 100%;
+    height: 80px;
+    display: block;
+}
+
+.dps-color-info {
+    padding: 10px;
+    background: #f9f9f9;
+    border-top: 1px solid #eee;
+}
+
+.dps-color-name {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.dps-color-value {
+    font-size: 11px;
+    color: #666;
+    font-family: "Courier New", monospace;
+    word-break: break-all;
+}
+
+/* Token Sections */
+.dps-token-section {
+    margin: 25px 0;
+}
+
+.dps-token-section table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dps-token-section table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.dps-token-section table tr:first-child td {
+    background: #f5f5f5;
+    font-weight: 600;
+}
+
+.dps-token-section table tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.dps-token-section table td:first-child {
+    width: 30%;
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dps-sync-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .dps-color-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+
+    .dps-card {
+        padding: 15px;
+    }
+}
+
+/* Utilities */
+.dps-inline {
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.dps-hidden {
+    display: none;
+}
+
+.dps-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}

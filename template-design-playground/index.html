@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Playground</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #22222a;
+    --border: #2e2e38;
+    --text: #e8e8f0;
+    --text-muted: #7878a0;
+    --accent: #7c6ff7;
+    --accent-hover: #9388fa;
+    --radius: 8px;
+    --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    margin-bottom: 30px;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  textarea {
+    min-height: 100px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  button {
+    padding: 8px 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: var(--accent-hover);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .config-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .config-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .config-item:hover {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+
+  .config-item-title {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .config-item-id {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    margin-top: 4px;
+  }
+
+  .status {
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .status.success {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4cb050;
+    border: 1px solid rgba(76, 175, 80, 0.3);
+  }
+
+  .status.error {
+    background: rgba(244, 67, 54, 0.1);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+  }
+
+  .status.loading {
+    background: rgba(156, 39, 176, 0.1);
+    color: #9c27b0;
+    border: 1px solid rgba(156, 39, 176, 0.3);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Design Playground</h1>
+      <p>Save and manage design configurations with KV storage</p>
+    </header>
+
+    <div class="section">
+      <h2>Create Configuration</h2>
+      <div id="status"></div>
+      <label>Config Name</label>
+      <input type="text" id="name" placeholder="e.g., Dark Theme v2" />
+      
+      <label>State (JSON)</label>
+      <textarea id="state" placeholder='{"colors": {"primary": "#7c6ff7"}}'>{"timestamp": "now"}</textarea>
+      
+      <button onclick="saveConfig()">Save Config</button>
+    </div>
+
+    <div class="section">
+      <h2>Saved Configurations</h2>
+      <div id="configList" class="config-list">
+        <div style="color: var(--text-muted); font-size: 13px;">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    
+    async function loadConfigs() {
+      try {
+        const res = await fetch(`${apiBase}/api/configs`);
+        const data = await res.json();
+        const list = document.getElementById('configList');
+        
+        if (!Array.isArray(data) || data.length === 0) {
+          list.innerHTML = '<div style="color: var(--text-muted); font-size: 13px;">No configurations yet. Create one above.</div>';
+          return;
+        }
+        
+        list.innerHTML = data.map(config => `
+          <div class="config-item" onclick="loadConfig('${config.id}')">
+            <div class="config-item-title">${config.name || 'Untitled'}</div>
+            <div class="config-item-id">${config.id}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('configList').innerHTML = `
+          <div class="status error">Failed to load configs: ${err.message}</div>
+        `;
+      }
+    }
+
+    async function saveConfig() {
+      const name = document.getElementById('name').value.trim();
+      const stateStr = document.getElementById('state').value.trim();
+      const statusEl = document.getElementById('status');
+
+      if (!name) {
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Config name is required';
+        return;
+      }
+
+      let state;
+      try {
+        state = JSON.parse(stateStr);
+      } catch {
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Invalid JSON in state field';
+        return;
+      }
+
+      statusEl.className = 'status loading';
+      statusEl.textContent = 'Saving...';
+
+      try {
+        const res = await fetch(`${apiBase}/api/configs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, state })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        
+        const result = await res.json();
+        
+        statusEl.className = 'status success';
+        statusEl.textContent = `Saved! ID: ${result.id}`;
+        
+        document.getElementById('name').value = '';
+        document.getElementById('state').value = '{"timestamp": "now"}';
+        
+        setTimeout(loadConfigs, 500);
+      } catch (err) {
+        statusEl.className = 'status error';
+        statusEl.textContent = `Save failed: ${err.message}`;
+      }
+    }
+
+    async function loadConfig(id) {
+      try {
+        const res = await fetch(`${apiBase}/api/configs/${id}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        
+        const config = await res.json();
+        document.getElementById('name').value = config.name || '';
+        document.getElementById('state').value = JSON.stringify(config.state, null, 2);
+        
+        const statusEl = document.getElementById('status');
+        statusEl.className = 'status success';
+        statusEl.textContent = `Loaded: ${id}`;
+      } catch (err) {
+        const statusEl = document.getElementById('status');
+        statusEl.className = 'status error';
+        statusEl.textContent = `Load failed: ${err.message}`;
+      }
+    }
+
+    loadConfigs();
+    setInterval(loadConfigs, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "oneseco-media/design-playground-sync",
+  "description": "Connect WordPress to Design Playground. Sync design tokens (colors, typography, spacing).",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Oneseco Media",
+      "email": "dev@oneseco.com",
+      "homepage": "https://oneseco.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.0",
+    "composer/installers": "^2.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.0",
+    "php-stubs/wordpress-stubs": "^6.0",
+    "php-stubs/wp-cli-stubs": "^2.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "DesignPlayground\\": "includes/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "php -l $(find . -name '*.php' | grep -v vendor)"
+  },
+  "keywords": [
+    "wordpress",
+    "design-system",
+    "design-tokens",
+    "cloudflare",
+    "theme-sync"
+  ],
+  "homepage": "https://github.com/oneseco-media/design-playground-sync",
+  "support": {
+    "issues": "https://github.com/oneseco-media/design-playground-sync/issues",
+    "source": "https://github.com/oneseco-media/design-playground-sync"
+  }
+}
