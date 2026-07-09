@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Playground</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #22222a;
+    --border: #2e2e38;
+    --text: #e8e8f0;
+    --text-muted: #7878a0;
+    --accent: #7c6ff7;
+    --accent-hover: #9388fa;
+    --radius: 8px;
+    --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .preset-bar {
+    display: flex;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .preset-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Main layout */
+  .main {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Controls panel */
+  .controls {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .controls::-webkit-scrollbar { width: 4px; }
+  .controls::-webkit-scrollbar-track { background: transparent; }
+  .controls::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .group-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .control-label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .control-value {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.15s;
+    box-shadow: 0 0 0 3px rgba(124, 111, 247, 0.2);
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: var(--accent-hover);
+  }
+
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: 100%;
+    cursor: pointer;
+    outline: none;
+    font-family: inherit;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%237878a0'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .toggle {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .toggle input:checked + .toggle-track {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    pointer-events: none;
+  }
+
+  .toggle input:checked ~ .toggle-thumb {
+    transform: translateX(14px);
+  }
+
+  .color-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .color-preview {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sub-controls {
+    padding-left: 10px;
+    border-left: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .sub-controls.hidden { display: none; }
+
+  /* Context toggle */
+  .context-toggle {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .context-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .context-btn.active {
+    background: var(--surface2);
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+
+  /* Right panel */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .preview-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .preview-area.light-bg {
+    background: #f0f0f5;
+    background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  .preview-area.dark-bg {
+    background: #0a0a10;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  .preview-area.mid-bg {
+    background: #1e1e28;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  .preview-toolbar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+  }
+
+  /* The card being previewed */
+  #preview-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .card-image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .card-body { flex: 1; display: flex; flex-direction: column; }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    width: fit-content;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .card-description {
+    line-height: 1.6;
+    flex: 1;
+    margin-bottom: 16px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    flex-shrink: 0;
+  }
+
+  .author-name { font-size: 12px; font-weight: 500; }
+  .author-date { font-size: 11px; }
+
+  .card-action {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+
+  /* Prompt output */
+  .prompt-area {
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface);
+  }
+
+  .prompt-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .prompt-output-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  #prompt-output {
+    flex: 1;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copy-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .copy-btn.copied {
+    background: rgba(124, 111, 247, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Design Playground &mdash; Card</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="preset-bar" id="presets">
+      <button class="preset-btn" data-preset="minimal">Minimal</button>
+      <button class="preset-btn" data-preset="elevated">Elevated</button>
+      <button class="preset-btn" data-preset="bold">Bold</button>
+      <button class="preset-btn" data-preset="soft">Soft</button>
+      <button class="preset-btn" data-preset="sharp">Sharp</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- Controls -->
+  <div class="controls">
+
+    <!-- Card selector -->
+    <div style="display:flex;gap:6px;">
+      <button class="card-tab active" data-card="A" style="flex:1;background:var(--accent);border:1px solid var(--accent);color:#fff;padding:7px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;">Card A</button>
+      <button class="card-tab" data-card="B" style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:7px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;">Card B</button>
+    </div>
+
+    <!-- Copy A→B -->
+    <button id="copy-ab-btn" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:6px;border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit;transition:all 0.15s;">Copy settings A → B</button>
+
+    <!-- Spacing -->
+    <div class="control-group">
+      <div class="group-label">Spacing</div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Padding</span>
+          <span class="control-value" id="val-padding">20px</span>
+        </div>
+        <input type="range" id="ctrl-padding" min="8" max="48" value="20" step="1">
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Width</span>
+          <span class="control-value" id="val-width">320px</span>
+        </div>
+        <input type="range" id="ctrl-width" min="200" max="520" value="320" step="4">
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Gap (inner)</span>
+          <span class="control-value" id="val-gap">12px</span>
+        </div>
+        <input type="range" id="ctrl-gap" min="4" max="32" value="12" step="2">
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Show image</span>
+        </div>
+        <label class="toggle-row">
+          <span class="control-label" style="font-size:11px;color:var(--text-muted)">Toggles hero image</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-showImage" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+      </div>
+    </div>
+
+    <!-- Color -->
+    <div class="control-group">
+      <div class="group-label">Color</div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Background hue</span>
+          <span class="control-value" id="val-bgHue">240°</span>
+        </div>
+        <input type="range" id="ctrl-bgHue" min="0" max="360" value="240" step="1"
+               style="background: linear-gradient(to right, #ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);">
+        <div class="control-row" style="margin-top:4px">
+          <div class="control-header">
+            <span class="control-label" style="font-size:11px">Lightness</span>
+            <span class="control-value" id="val-bgL">12%</span>
+          </div>
+          <input type="range" id="ctrl-bgL" min="5" max="98" value="12" step="1">
+        </div>
+        <div class="control-row" style="margin-top:4px">
+          <div class="control-header">
+            <span class="control-label" style="font-size:11px">Saturation</span>
+            <span class="control-value" id="val-bgS">10%</span>
+          </div>
+          <input type="range" id="ctrl-bgS" min="0" max="100" value="10" step="1">
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Accent hue</span>
+          <span class="control-value" id="val-accentHue">250°</span>
+        </div>
+        <input type="range" id="ctrl-accentHue" min="0" max="360" value="250" step="1"
+               style="background: linear-gradient(to right, #ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);">
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Text lightness</span>
+          <span class="control-value" id="val-textL">90%</span>
+        </div>
+        <input type="range" id="ctrl-textL" min="5" max="98" value="90" step="1">
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <div class="control-group">
+      <div class="group-label">Typography</div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Base size</span>
+          <span class="control-value" id="val-fontSize">14px</span>
+        </div>
+        <input type="range" id="ctrl-fontSize" min="11" max="20" value="14" step="1">
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Title weight</span>
+        </div>
+        <select id="ctrl-fontWeight">
+          <option value="300">Light (300)</option>
+          <option value="400">Regular (400)</option>
+          <option value="500">Medium (500)</option>
+          <option value="600" selected>Semibold (600)</option>
+          <option value="700">Bold (700)</option>
+          <option value="800">Extrabold (800)</option>
+        </select>
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Font family</span>
+        </div>
+        <select id="ctrl-fontFamily">
+          <option value="-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif" selected>System sans-serif</option>
+          <option value="Georgia,serif">Georgia (serif)</option>
+          <option value="'Courier New',monospace">Courier (mono)</option>
+          <option value="'Arial Narrow',Arial,sans-serif">Arial Narrow (condensed)</option>
+          <option value="Impact,Haettenschweiler,sans-serif">Impact (display)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Shadow & Border -->
+    <div class="control-group">
+      <div class="group-label">Shadow &amp; Border</div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">Border radius</span>
+          <span class="control-value" id="val-radius">12px</span>
+        </div>
+        <input type="range" id="ctrl-radius" min="0" max="32" value="12" step="1">
+      </div>
+
+      <div class="control-row">
+        <label class="toggle-row">
+          <span class="control-label">Box shadow</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-shadow" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+        <div class="sub-controls" id="shadow-sub">
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-label" style="font-size:11px">Y offset</span>
+              <span class="control-value" id="val-shadowY">4px</span>
+            </div>
+            <input type="range" id="ctrl-shadowY" min="0" max="40" value="4" step="1">
+          </div>
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-label" style="font-size:11px">Blur</span>
+              <span class="control-value" id="val-shadowBlur">16px</span>
+            </div>
+            <input type="range" id="ctrl-shadowBlur" min="0" max="60" value="16" step="1">
+          </div>
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-label" style="font-size:11px">Opacity</span>
+              <span class="control-value" id="val-shadowOpacity">0.15</span>
+            </div>
+            <input type="range" id="ctrl-shadowOpacity" min="0" max="0.6" value="0.15" step="0.01">
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="toggle-row">
+          <span class="control-label">Border</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-border">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+        <div class="sub-controls hidden" id="border-sub">
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-label" style="font-size:11px">Width</span>
+              <span class="control-value" id="val-borderWidth">1px</span>
+            </div>
+            <input type="range" id="ctrl-borderWidth" min="1" max="4" value="1" step="1">
+          </div>
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-label" style="font-size:11px">Opacity</span>
+              <span class="control-value" id="val-borderOpacity">0.15</span>
+            </div>
+            <input type="range" id="ctrl-borderOpacity" min="0.05" max="1" value="0.15" step="0.01">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interaction -->
+    <div class="control-group">
+      <div class="group-label">Interaction</div>
+
+      <div class="control-row">
+        <label class="toggle-row">
+          <span class="control-label">Hover lift</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-hoverLift" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+      </div>
+
+      <div class="control-row">
+        <label class="toggle-row">
+          <span class="control-label">Hover shadow deepen</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-hoverShadow" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+      </div>
+
+      <div class="control-row">
+        <label class="toggle-row">
+          <span class="control-label">Hover accent tint</span>
+          <label class="toggle">
+            <input type="checkbox" id="ctrl-hoverAccent">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right panel -->
+  <div class="right-panel">
+    <div class="preview-area dark-bg" id="preview-area">
+      <div class="preview-toolbar">
+        <div class="context-toggle">
+          <button class="context-btn" data-ctx="light-bg">Light</button>
+          <button class="context-btn active" data-ctx="dark-bg">Dark</button>
+          <button class="context-btn" data-ctx="mid-bg">Mid</button>
+        </div>
+      </div>
+
+      <!-- Card comparison wrapper -->
+      <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;justify-content:center;">
+
+        <!-- Card A -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <span class="card-label" id="card-label-a" style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);padding:2px 10px;border:1px solid var(--accent);border-radius:4px;opacity:1;">A</span>
+          <div id="preview-card-a" style="display:flex;flex-direction:column;overflow:hidden;">
+            <div class="card-image" id="card-image-a">🖼</div>
+            <div class="card-body" id="card-body-a" style="display:flex;flex-direction:column;">
+              <div class="card-tag" id="card-tag-a">Design</div>
+              <div class="card-title" id="card-title-a">Crafting Interfaces That Feel Right</div>
+              <div class="card-description" id="card-desc-a">A thoughtful exploration of visual hierarchy, whitespace, and the subtle details that make interfaces feel polished and intentional.</div>
+              <div class="card-footer">
+                <div class="card-author">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="author-name" id="card-author-name-a">Alex Kim</div>
+                    <div class="author-date" id="card-date-a" style="color:var(--text-muted-card)">Feb 2026</div>
+                  </div>
+                </div>
+                <button class="card-action" id="card-action-a">Read →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card B -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <span class="card-label" id="card-label-b" style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);padding:2px 10px;border:1px solid var(--border);border-radius:4px;opacity:0.5;">B</span>
+          <div id="preview-card-b" style="display:flex;flex-direction:column;overflow:hidden;">
+            <div class="card-image" id="card-image-b">🖼</div>
+            <div class="card-body" id="card-body-b" style="display:flex;flex-direction:column;">
+              <div class="card-tag" id="card-tag-b">Design</div>
+              <div class="card-title" id="card-title-b">Crafting Interfaces That Feel Right</div>
+              <div class="card-description" id="card-desc-b">A thoughtful exploration of visual hierarchy, whitespace, and the subtle details that make interfaces feel polished and intentional.</div>
+              <div class="card-footer">
+                <div class="card-author">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="author-name" id="card-author-name-b">Alex Kim</div>
+                    <div class="author-date" id="card-date-b" style="color:var(--text-muted-card)">Feb 2026</div>
+                  </div>
+                </div>
+                <button class="card-action" id="card-action-b">Read →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dynamic hover styles -->
+      <style id="hover-style-a"></style>
+      <style id="hover-style-b"></style>
+    </div>
+
+    <!-- Prompt output -->
+    <div class="prompt-area">
+      <div class="prompt-label">Generated Prompt</div>
+      <div class="prompt-output-row">
+        <div id="prompt-output"></div>
+        <button class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Defaults ────────────────────────────────────────────────────────────────
+const DEFAULTS = {
+  padding: 20, width: 320, gap: 12,
+  showImage: true,
+  bgHue: 240, bgL: 12, bgS: 10,
+  accentHue: 250,
+  textL: 90,
+  fontSize: 14, fontWeight: '600',
+  fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif",
+  radius: 12,
+  shadow: true, shadowY: 4, shadowBlur: 16, shadowOpacity: 0.15,
+  border: false, borderWidth: 1, borderOpacity: 0.15,
+  hoverLift: true, hoverShadow: true, hoverAccent: false,
+};
+
+const states = { A: { ...DEFAULTS }, B: { ...DEFAULTS } };
+let activeCard = 'A';
+const state = new Proxy({}, {
+  get: (_, k) => states[activeCard][k],
+  set: (_, k, v) => { states[activeCard][k] = v; return true; },
+});
+
+// ─── Presets ─────────────────────────────────────────────────────────────────
+const PRESETS = {
+  minimal: {
+    padding: 20, width: 300, gap: 10, showImage: false,
+    bgHue: 240, bgL: 14, bgS: 5,
+    accentHue: 250, textL: 88,
+    fontSize: 13, fontWeight: '400',
+    fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif",
+    radius: 6,
+    shadow: false, shadowY: 0, shadowBlur: 0, shadowOpacity: 0,
+    border: true, borderWidth: 1, borderOpacity: 0.12,
+    hoverLift: false, hoverShadow: false, hoverAccent: false,
+  },
+  elevated: {
+    padding: 24, width: 340, gap: 14, showImage: true,
+    bgHue: 240, bgL: 10, bgS: 12,
+    accentHue: 260, textL: 92,
+    fontSize: 14, fontWeight: '600',
+    fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif",
+    radius: 16,
+    shadow: true, shadowY: 12, shadowBlur: 40, shadowOpacity: 0.4,
+    border: false, borderWidth: 1, borderOpacity: 0.1,
+    hoverLift: true, hoverShadow: true, hoverAccent: false,
+  },
+  bold: {
+    padding: 28, width: 340, gap: 16, showImage: true,
+    bgHue: 250, bgL: 8, bgS: 30,
+    accentHue: 280, textL: 96,
+    fontSize: 15, fontWeight: '800',
+    fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif",
+    radius: 4,
+    shadow: false, shadowY: 0, shadowBlur: 0, shadowOpacity: 0,
+    border: true, borderWidth: 2, borderOpacity: 0.3,
+    hoverLift: false, hoverShadow: false, hoverAccent: true,
+  },
+  soft: {
+    padding: 28, width: 360, gap: 16, showImage: true,
+    bgHue: 280, bgL: 90, bgS: 25,
+    accentHue: 300, textL: 20,
+    fontSize: 14, fontWeight: '500',
+    fontFamily: "Georgia,serif",
+    radius: 24,
+    shadow: true, shadowY: 2, shadowBlur: 20, shadowOpacity: 0.08,
+    border: false, borderWidth: 1, borderOpacity: 0.08,
+    hoverLift: true, hoverShadow: false, hoverAccent: false,
+  },
+  sharp: {
+    padding: 20, width: 320, gap: 12, showImage: true,
+    bgHue: 0, bgL: 5, bgS: 0,
+    accentHue: 0, textL: 95,
+    fontSize: 14, fontWeight: '700',
+    fontFamily: "'Arial Narrow',Arial,sans-serif",
+    radius: 0,
+    shadow: false, shadowY: 0, shadowBlur: 0, shadowOpacity: 0,
+    border: true, borderWidth: 1, borderOpacity: 0.5,
+    hoverLift: false, hoverShadow: false, hoverAccent: true,
+  },
+};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function hsl(h, s, l) { return `hsl(${h},${s}%,${l}%)`; }
+function rgba(h, s, l, a) { return `hsla(${h},${s}%,${l}%,${a})`; }
+
+function shade(l, delta) { return Math.max(0, Math.min(100, l + delta)); }
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function renderCard(s, suffix) {
+  const card = document.getElementById('preview-card-' + suffix);
+  const cardBody = document.getElementById('card-body-' + suffix);
+  const cardImage = document.getElementById('card-image-' + suffix);
+  const cardTag = document.getElementById('card-tag-' + suffix);
+  const cardTitle = document.getElementById('card-title-' + suffix);
+  const cardDesc = document.getElementById('card-desc-' + suffix);
+  const cardAction = document.getElementById('card-action-' + suffix);
+  const cardAuthorName = document.getElementById('card-author-name-' + suffix);
+  const cardDate = document.getElementById('card-date-' + suffix);
+
+  const bg = hsl(s.bgHue, s.bgS, s.bgL);
+  const textColor = hsl(s.bgHue, s.bgS, s.textL);
+  const textMuted = hsl(s.bgHue, s.bgS, shade(s.textL, -28));
+  const accentColor = hsl(s.accentHue, 70, 62);
+  const accentBg = rgba(s.accentHue, 70, 62, 0.15);
+
+  const shadow = s.shadow
+    ? `0 ${s.shadowY}px ${s.shadowBlur}px ${rgba(s.bgHue, 30, 5, s.shadowOpacity)}`
+    : 'none';
+
+  const borderVal = s.border
+    ? `${s.borderWidth}px solid ${rgba(s.bgHue, s.bgS, s.textL, s.borderOpacity)}`
+    : 'none';
+
+  card.style.cssText = `
+    width: ${s.width}px;
+    background: ${bg};
+    border-radius: ${s.radius}px;
+    box-shadow: ${shadow};
+    border: ${borderVal};
+    font-family: ${s.fontFamily};
+    font-size: ${s.fontSize}px;
+    color: ${textColor};
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    cursor: pointer;
+  `;
+
+  cardBody.style.padding = `${s.padding}px`;
+  cardBody.style.gap = `${s.gap}px`;
+  cardBody.style.display = 'flex';
+  cardBody.style.flexDirection = 'column';
+  cardBody.style.flex = '1';
+
+  cardImage.style.display = s.showImage ? 'flex' : 'none';
+  if (s.showImage) {
+    cardImage.style.borderRadius = s.radius > 0 ? `${s.radius}px ${s.radius}px 0 0` : '0';
+    cardImage.style.background = `linear-gradient(135deg, ${hsl(s.accentHue, 65, 45)}, ${hsl(s.accentHue + 40, 60, 35)})`;
+  }
+
+  cardTag.style.background = accentBg;
+  cardTag.style.color = accentColor;
+  cardTag.style.borderRadius = `${Math.min(s.radius, 6)}px`;
+
+  cardTitle.style.fontWeight = s.fontWeight;
+  cardTitle.style.fontSize = `${Math.round(s.fontSize * 1.25)}px`;
+  cardTitle.style.color = textColor;
+
+  cardDesc.style.color = textMuted;
+  cardDesc.style.fontSize = `${s.fontSize}px`;
+
+  cardAuthorName.style.color = textColor;
+  cardDate.style.color = textMuted;
+
+  cardAction.style.color = accentColor;
+  cardAction.style.background = accentBg;
+  cardAction.style.borderRadius = `${Math.min(s.radius, 8)}px`;
+
+  const hoverStyle = document.getElementById('hover-style-' + suffix);
+  const sel = `#preview-card-${suffix}`;
+  let hoverCSS = `${sel}:hover { `;
+  if (s.hoverLift) hoverCSS += 'transform: translateY(-3px); ';
+  if (s.hoverShadow && s.shadow) {
+    const deepShadow = `0 ${s.shadowY + 8}px ${s.shadowBlur + 16}px ${rgba(s.bgHue, 30, 5, s.shadowOpacity + 0.15)}`;
+    hoverCSS += `box-shadow: ${deepShadow}; `;
+  }
+  if (s.hoverAccent) {
+    hoverCSS += `background: ${hsl(s.accentHue, 70, shade(s.bgL, -3))}; `;
+  }
+  hoverCSS += '}';
+  hoverStyle.textContent = hoverCSS;
+}
+
+function renderPreview() {
+  renderCard(states.A, 'a');
+  renderCard(states.B, 'b');
+}
+
+// ─── Prompt ───────────────────────────────────────────────────────────────────
+function updatePrompt() {
+  const D = DEFAULTS;
+  const s = states[activeCard];
+  const parts = [];
+
+  // Shape
+  if (s.radius !== D.radius) {
+    if (s.radius === 0) parts.push('sharp square corners (border-radius: 0)');
+    else if (s.radius <= 4) parts.push(`barely rounded corners (border-radius: ${s.radius}px)`);
+    else if (s.radius >= 24) parts.push(`very rounded corners (border-radius: ${s.radius}px)`);
+    else parts.push(`border-radius of ${s.radius}px`);
+  }
+
+  // Spacing
+  if (s.padding !== D.padding) {
+    parts.push(s.padding < 16 ? `tight padding (${s.padding}px)` : `generous padding (${s.padding}px)`);
+  }
+  if (s.width !== D.width) parts.push(`${s.width}px wide`);
+
+  // Color
+  const darkCard = s.bgL < 30;
+  const lightCard = s.bgL > 70;
+  if (s.bgL !== D.bgL || s.bgS !== D.bgS || s.bgHue !== D.bgHue) {
+    if (lightCard) parts.push(`light ${hueLabel(s.bgHue)} background (hsl(${s.bgHue}, ${s.bgS}%, ${s.bgL}%))`);
+    else if (darkCard) parts.push(`dark ${hueLabel(s.bgHue)} background (hsl(${s.bgHue}, ${s.bgS}%, ${s.bgL}%))`);
+    else parts.push(`${hueLabel(s.bgHue)} background at ${s.bgL}% lightness`);
+  }
+
+  if (s.accentHue !== D.accentHue) {
+    parts.push(`${hueLabel(s.accentHue)} accent color`);
+  }
+
+  // Typography
+  if (s.fontSize !== D.fontSize) parts.push(`${s.fontSize}px base font size`);
+  if (s.fontWeight !== D.fontWeight) {
+    const labels = {'300':'light','400':'regular','500':'medium','600':'semibold','700':'bold','800':'extrabold'};
+    parts.push(`${labels[s.fontWeight] || s.fontWeight} title weight`);
+  }
+  if (s.fontFamily !== D.fontFamily) {
+    const ff = s.fontFamily.split(',')[0].replace(/'/g,'');
+    parts.push(`${ff} typeface`);
+  }
+
+  // Shadow
+  if (s.shadow && (s.shadowBlur !== D.shadowBlur || s.shadowY !== D.shadowY || s.shadowOpacity !== D.shadowOpacity)) {
+    if (s.shadowBlur > 30) parts.push(`a deep, dramatic shadow (0 ${s.shadowY}px ${s.shadowBlur}px, ${s.shadowOpacity} opacity)`);
+    else if (s.shadowBlur > 10) parts.push(`a medium box-shadow (0 ${s.shadowY}px ${s.shadowBlur}px, ${s.shadowOpacity} opacity)`);
+    else parts.push(`a subtle shadow (0 ${s.shadowY}px ${s.shadowBlur}px)`);
+  } else if (!s.shadow && D.shadow) {
+    parts.push('no box-shadow (flat)');
+  }
+
+  // Border
+  if (s.border) {
+    parts.push(`a ${s.borderWidth}px border at ${Math.round(s.borderOpacity * 100)}% opacity`);
+  }
+
+  // Interaction
+  const interactions = [];
+  if (s.hoverLift) interactions.push('lift on hover (translateY(-3px))');
+  if (s.hoverShadow && s.shadow) interactions.push('deepen the shadow on hover');
+  if (s.hoverAccent) interactions.push('apply an accent background tint on hover');
+  if (interactions.length) parts.push(interactions.join(' and '));
+
+  // Image
+  if (!s.showImage && D.showImage) parts.push('no hero image');
+  else if (s.showImage && !D.showImage) parts.push('with a hero image at the top');
+
+  let prompt;
+  if (parts.length === 0) {
+    prompt = 'Update the card to use the default styling: 20px padding, 12px border-radius, subtle shadow, and system sans-serif at 14px.';
+  } else {
+    prompt = `Update the card to use ${parts.join(', ')}.`;
+  }
+
+  document.getElementById('prompt-output').textContent = prompt;
+}
+
+function hueLabel(h) {
+  if (h < 15 || h >= 345) return 'red';
+  if (h < 45) return 'orange';
+  if (h < 75) return 'yellow';
+  if (h < 150) return 'green';
+  if (h < 195) return 'teal';
+  if (h < 255) return 'blue';
+  if (h < 285) return 'purple';
+  if (h < 330) return 'pink';
+  return 'red';
+}
+
+function updateAll() {
+  renderPreview();
+  updatePrompt();
+}
+
+// ─── Bindings ─────────────────────────────────────────────────────────────────
+function bindRange(id, key, unit = 'px') {
+  const el = document.getElementById('ctrl-' + id);
+  const val = document.getElementById('val-' + id);
+  el.addEventListener('input', () => {
+    state[key] = parseFloat(el.value);
+    val.textContent = el.value + unit;
+    updateAll();
+  });
+}
+
+function bindToggle(id, key, subId) {
+  const el = document.getElementById('ctrl-' + id);
+  el.addEventListener('change', () => {
+    state[key] = el.checked;
+    if (subId) {
+      document.getElementById(subId).classList.toggle('hidden', !el.checked);
+    }
+    updateAll();
+  });
+}
+
+function bindSelect(id, key) {
+  const el = document.getElementById('ctrl-' + id);
+  el.addEventListener('change', () => {
+    state[key] = el.value;
+    updateAll();
+  });
+}
+
+// Ranges
+bindRange('padding', 'padding');
+bindRange('width', 'width');
+bindRange('gap', 'gap');
+bindRange('bgHue', 'bgHue', '°');
+bindRange('bgL', 'bgL', '%');
+bindRange('bgS', 'bgS', '%');
+bindRange('accentHue', 'accentHue', '°');
+bindRange('textL', 'textL', '%');
+bindRange('fontSize', 'fontSize');
+bindRange('radius', 'radius');
+bindRange('shadowY', 'shadowY');
+bindRange('shadowBlur', 'shadowBlur');
+bindRange('shadowOpacity', 'shadowOpacity', '');
+bindRange('borderWidth', 'borderWidth');
+bindRange('borderOpacity', 'borderOpacity', '');
+
+// Toggles
+bindToggle('showImage', 'showImage');
+bindToggle('shadow', 'shadow', 'shadow-sub');
+bindToggle('border', 'border', 'border-sub');
+bindToggle('hoverLift', 'hoverLift');
+bindToggle('hoverShadow', 'hoverShadow');
+bindToggle('hoverAccent', 'hoverAccent');
+
+// Selects
+bindSelect('fontWeight', 'fontWeight');
+bindSelect('fontFamily', 'fontFamily');
+
+// Context toggle
+document.querySelectorAll('.context-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.context-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const area = document.getElementById('preview-area');
+    area.className = 'preview-area ' + btn.dataset.ctx;
+  });
+});
+
+// ─── Card tabs ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.card-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeCard = btn.dataset.card;
+    document.querySelectorAll('.card-tab').forEach(b => {
+      const isActive = b.dataset.card === activeCard;
+      b.style.background = isActive ? 'var(--accent)' : 'var(--surface)';
+      b.style.borderColor = isActive ? 'var(--accent)' : 'var(--border)';
+      b.style.color = isActive ? '#fff' : 'var(--text-muted)';
+    });
+    // Update card labels
+    ['a', 'b'].forEach(s => {
+      const label = document.getElementById('card-label-' + s);
+      const isActive = s.toUpperCase() === activeCard;
+      label.style.color = isActive ? 'var(--accent)' : 'var(--text-muted)';
+      label.style.borderColor = isActive ? 'var(--accent)' : 'var(--border)';
+      label.style.opacity = isActive ? '1' : '0.4';
+    });
+    // Sync all controls to active card state
+    const s = states[activeCard];
+    const syncRange = (id, key, unit = 'px') => {
+      document.getElementById('ctrl-' + id).value = s[key];
+      document.getElementById('val-' + id).textContent = s[key] + unit;
+    };
+    const syncToggle = (id, key, subId) => {
+      document.getElementById('ctrl-' + id).checked = s[key];
+      if (subId) document.getElementById(subId).classList.toggle('hidden', !s[key]);
+    };
+    const syncSelect = (id, key) => { document.getElementById('ctrl-' + id).value = s[key]; };
+    syncRange('padding', 'padding'); syncRange('width', 'width'); syncRange('gap', 'gap');
+    syncRange('bgHue', 'bgHue', '°'); syncRange('bgL', 'bgL', '%'); syncRange('bgS', 'bgS', '%');
+    syncRange('accentHue', 'accentHue', '°'); syncRange('textL', 'textL', '%');
+    syncRange('fontSize', 'fontSize'); syncRange('radius', 'radius');
+    syncRange('shadowY', 'shadowY'); syncRange('shadowBlur', 'shadowBlur');
+    syncRange('shadowOpacity', 'shadowOpacity', ''); syncRange('borderWidth', 'borderWidth');
+    syncRange('borderOpacity', 'borderOpacity', '');
+    syncToggle('showImage', 'showImage'); syncToggle('shadow', 'shadow', 'shadow-sub');
+    syncToggle('border', 'border', 'border-sub'); syncToggle('hoverLift', 'hoverLift');
+    syncToggle('hoverShadow', 'hoverShadow'); syncToggle('hoverAccent', 'hoverAccent');
+    syncSelect('fontWeight', 'fontWeight'); syncSelect('fontFamily', 'fontFamily');
+    updatePrompt();
+  });
+});
+
+// ─── Presets ─────────────────────────────────────────────────────────────────
+function applyPreset(name) {
+  const preset = PRESETS[name];
+  Object.assign(states[activeCard], preset);
+
+  // Sync all controls
+  const ps = states[activeCard];
+  const syncRange = (id, key, unit = 'px') => {
+    document.getElementById('ctrl-' + id).value = ps[key];
+    document.getElementById('val-' + id).textContent = ps[key] + unit;
+  };
+  const syncToggle = (id, key, subId) => {
+    document.getElementById('ctrl-' + id).checked = ps[key];
+    if (subId) document.getElementById(subId).classList.toggle('hidden', !ps[key]);
+  };
+  const syncSelect = (id, key) => {
+    document.getElementById('ctrl-' + id).value = ps[key];
+  };
+
+  syncRange('padding', 'padding');
+  syncRange('width', 'width');
+  syncRange('gap', 'gap');
+  syncRange('bgHue', 'bgHue', '°');
+  syncRange('bgL', 'bgL', '%');
+  syncRange('bgS', 'bgS', '%');
+  syncRange('accentHue', 'accentHue', '°');
+  syncRange('textL', 'textL', '%');
+  syncRange('fontSize', 'fontSize');
+  syncRange('radius', 'radius');
+  syncRange('shadowY', 'shadowY');
+  syncRange('shadowBlur', 'shadowBlur');
+  syncRange('shadowOpacity', 'shadowOpacity', '');
+  syncRange('borderWidth', 'borderWidth');
+  syncRange('borderOpacity', 'borderOpacity', '');
+  syncToggle('showImage', 'showImage');
+  syncToggle('shadow', 'shadow', 'shadow-sub');
+  syncToggle('border', 'border', 'border-sub');
+  syncToggle('hoverLift', 'hoverLift');
+  syncToggle('hoverShadow', 'hoverShadow');
+  syncToggle('hoverAccent', 'hoverAccent');
+  syncSelect('fontWeight', 'fontWeight');
+  syncSelect('fontFamily', 'fontFamily');
+
+  // Active preset button
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-preset="${name}"]`).classList.add('active');
+
+  updateAll();
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+});
+
+// ─── Copy ─────────────────────────────────────────────────────────────────────
+document.getElementById('copy-btn').addEventListener('click', () => {
+  const text = document.getElementById('prompt-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1800);
+  });
+});
+
+// ─── Copy A → B ───────────────────────────────────────────────────────────────
+document.getElementById('copy-ab-btn').addEventListener('click', () => {
+  Object.assign(states.B, states.A);
+  if (activeCard === 'B') {
+    const s = states.B;
+    const syncRange = (id, key, unit = 'px') => {
+      document.getElementById('ctrl-' + id).value = s[key];
+      document.getElementById('val-' + id).textContent = s[key] + unit;
+    };
+    const syncToggle = (id, key, subId) => {
+      document.getElementById('ctrl-' + id).checked = s[key];
+      if (subId) document.getElementById(subId).classList.toggle('hidden', !s[key]);
+    };
+    const syncSelect = (id, key) => { document.getElementById('ctrl-' + id).value = s[key]; };
+    syncRange('padding','padding'); syncRange('width','width'); syncRange('gap','gap');
+    syncRange('bgHue','bgHue','°'); syncRange('bgL','bgL','%'); syncRange('bgS','bgS','%');
+    syncRange('accentHue','accentHue','°'); syncRange('textL','textL','%');
+    syncRange('fontSize','fontSize'); syncRange('radius','radius');
+    syncRange('shadowY','shadowY'); syncRange('shadowBlur','shadowBlur');
+    syncRange('shadowOpacity','shadowOpacity',''); syncRange('borderWidth','borderWidth');
+    syncRange('borderOpacity','borderOpacity','');
+    syncToggle('showImage','showImage'); syncToggle('shadow','shadow','shadow-sub');
+    syncToggle('border','border','border-sub'); syncToggle('hoverLift','hoverLift');
+    syncToggle('hoverShadow','hoverShadow'); syncToggle('hoverAccent','hoverAccent');
+    syncSelect('fontWeight','fontWeight'); syncSelect('fontFamily','fontFamily');
+  }
+  renderPreview();
+  const btn = document.getElementById('copy-ab-btn');
+  btn.textContent = 'Copied!';
+  btn.style.borderColor = 'var(--accent)';
+  btn.style.color = 'var(--accent)';
+  setTimeout(() => {
+    btn.textContent = 'Copy settings A → B';
+    btn.style.borderColor = 'var(--border)';
+    btn.style.color = 'var(--text-muted)';
+  }, 1500);
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+updateAll();
+</script>
+</body>
+</html>

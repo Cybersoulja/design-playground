@@ -1,0 +1,17 @@
+{
+  "name": "design-playground-browser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "dev:remote": "wrangler dev --remote --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/puppeteer": "^0.0.18"
+  },
+  "devDependencies": {
+    "wrangler": "^4.94.0"
+  }
+}
